@@ -1129,10 +1129,12 @@ class bfit(object):
         setrun =  fetch_tab.run.get()
         for id, d in data.items():
 
-            # set year and run and fetch
-            fetch_tab.year.set(d['year'])
-            fetch_tab.run.set(d['run'])
-            fetch_tab.get_data()
+            if '+' in id:
+                fetch_tab.load_merged_run(id)
+            else:
+                fetch_tab.year.set(d['year'])
+                fetch_tab.run.set(d['run'])
+                fetch_tab.get_data()
 
             # set corresponding parameters for the run
             d_actual = self.data[id]
