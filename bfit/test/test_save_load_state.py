@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import bdata as bd
 from bfit.gui.bfit import bfit
+from bfit.gui.tab_fetch_files import fetch_files
+from unittest.mock import Mock, call, patch
 import os
 import matplotlib
 matplotlib.use('TkAgg') 
@@ -195,6 +197,18 @@ def save():
     b.save_state(filename)
     b.on_closing()
     del b
+
+def test_load_merged_run():
+    tab = Mock(spec=fetch_files)
+    runs = [object(), object()]
+    with patch('bfit.gui.tab_fetch_files.bdata', side_effect=runs) as read, \
+            patch('bfit.gui.tab_fetch_files.bmerged') as merge:
+        fetch_files.load_merged_run(tab, '2019.40123+2020.40127')
+
+    assert read.call_args_list == [call(40123, year=2019), call(40127, year=2020)]
+    merge.assert_called_once_with(runs)
+    tab._add_data.assert_called_once_with([merge.return_value])
+
 
 def test_load():
     
