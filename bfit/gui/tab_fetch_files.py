@@ -638,6 +638,20 @@ class fetch_files(object):
             new_data.append(bmerged(dat_to_merge))
             
         new_data.extend(list(all_data.values()))
+        self._add_data(new_data)
+
+    # ======================================================================= #
+    def load_merged_run(self, run_key):
+        """Restore a saved merge using the year and run of each component."""
+        # bmerged concatenates the years and run numbers into two integers.
+        # The saved key retains the individual pairs, e.g. 2019.40123+2019.40127.
+        pairs = (part.split('.') for part in run_key.split('+'))
+        runs = [bdata(int(run), year=int(year)) for year, run in pairs]
+        self._add_data([bmerged(runs)])
+
+    # ======================================================================= #
+    def _add_data(self, new_data):
+        """Add fetched runs to the data dictionary and update the fetch tab."""
         
         # update object data lists
         data = {}
